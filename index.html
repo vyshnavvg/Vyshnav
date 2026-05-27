@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JARVIS HUD - Personal Assistant OS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="theme-cyan">
+  <!-- Canvas for floating blue pixel particles -->
+  <canvas id="pixelCanvas"></canvas>
+
+  <!-- Dynamic glow effect based on alert/active states -->
+  <div class="hud-vignette" id="hudVignette"></div>
+
+  <div class="hud-container">
+    <!-- --- HEADER --- -->
+    <header>
+      <div class="hud-title-wrap">
+        <div class="hud-logo">J.A.R.V.I.S.</div>
+        <div class="system-status-indicator">
+          <div class="status-dot" id="statusDot"></div>
+          <span id="statusLabel">System Standby</span>
+        </div>
+      </div>
+      <div class="hud-meta-info">
+        <div id="hudDate">-- / -- / ----</div>
+        <div id="hudTime">00:00:00</div>
+      </div>
+    </header>
+
+    <!-- --- LEFT SIDEBAR: DIAGNOSTICS & SYSTEM CONTROLS --- -->
+    <aside class="left-sidebar">
+      <!-- System Metrics Panel -->
+      <section class="hud-panel">
+        <div class="panel-header">Diagnostics</div>
+        <div class="panel-body">
+          <!-- CPU Load -->
+          <div class="metric-row">
+            <div class="metric-label">
+              <span>CPU Core Load</span>
+              <span class="metric-value" id="cpuVal">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="cpuProgress" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Memory Allocation -->
+          <div class="metric-row">
+            <div class="metric-label">
+              <span>Memory Usage</span>
+              <span class="metric-value" id="ramVal">0.0 GB</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="ramProgress" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Core Temperature -->
+          <div class="metric-row">
+            <div class="metric-label">
+              <span>Core Temp (GPU)</span>
+              <span class="metric-value" id="tempVal">0°C</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="tempProgress" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Battery Charge -->
+          <div class="metric-row">
+            <div class="metric-label">
+              <span>Reserve Power</span>
+              <span class="metric-value" id="batteryVal">Detecting...</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="batteryProgress" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- System Grid Card -->
+      <section class="hud-panel">
+        <div class="panel-header">Core Status</div>
+        <div class="panel-body">
+          <div class="core-grid">
+            <div class="core-card">
+              <div class="core-num" id="networkLatency">-- ms</div>
+              <div class="core-label">Ping</div>
+            </div>
+            <div class="core-card">
+              <div class="core-num" id="uptimeCounter">00:00</div>
+              <div class="core-label">Uptime</div>
+            </div>
+            <div class="core-card">
+              <div class="core-num">ACTIVE</div>
+              <div class="core-label">GEMMA 4</div>
+            </div>
+            <div class="core-card">
+              <div class="core-num" id="fpsCounter">60</div>
+              <div class="core-label">HUD FPS</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Protocol Override Controls -->
+      <section class="hud-panel">
+        <div class="panel-header">Control Protocols</div>
+        <div class="panel-body" style="gap: 10px;">
+          <button class="action-btn" id="btnDiagnose">Run Diagnostics</button>
+          <button class="action-btn" id="btnAlert">Red Alert</button>
+          <button class="action-btn" id="btnStealth">Stealth Protocol</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- --- CENTER PANEL: ARC REACTOR & CHAT --- -->
+    <main class="center-hud">
+      <!-- Arc Reactor Visualizer -->
+      <section class="hud-panel arc-container-card">
+        <!-- Floating HUD Holo Labels -->
+        <div class="hologram-element hologram-top-left">
+          OS: MARK-II v4.2<br>
+          LOC: SECURE_NET_PORT
+        </div>
+        <div class="hologram-element hologram-top-right">
+          SYS_SEC: ACTIVE<br>
+          ENCRYPT: AES-256
+        </div>
+        <div class="hologram-element hologram-bottom-left">
+          CORES: 8x STARK-V2<br>
+          REACTION: STABLE
+        </div>
+        <div class="hologram-element hologram-bottom-right">
+          INTELLIGENCE: ONLINE<br>
+          WAKE_WORD: "JARVIS"
+        </div>
+
+        <!-- Concentric Arc Rings -->
+        <div class="arc-reactor-outer" id="arcReactor">
+          <div class="arc-reactor-ring ring-outer-most"></div>
+          <div class="arc-reactor-ring ring-outer-solid"></div>
+          <div class="arc-reactor-ring ring-ticks"></div>
+          <div class="arc-reactor-ring ring-hexagons"></div>
+          <div class="arc-reactor-ring ring-segments"></div>
+          <div class="arc-reactor-ring ring-inner-glow"></div>
+          <div class="arc-core">JARVIS</div>
+        </div>
+
+        <div class="arc-status-text" id="arcReactorStatus">STANDBY</div>
+      </section>
+
+      <!-- AI Command Console (Top Fixed) -->
+      <section class="hud-panel chat-panel top-chat">
+        <div class="panel-header">AI Command Console</div>
+        <div class="chat-container">
+          <div class="chat-messages" id="chatMessages">
+            <div class="message jarvis">Diagnostics complete, sir. I am currently monitoring all system grids. How can I assist you?</div>
+          </div>
+          <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Command JARVIS or ask a question..." autocomplete="off">
+            <button class="send-btn" id="sendBtn">Send</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- --- RIGHT SIDEBAR: TIMER, TASKS & TERMINAL LOGS --- -->
+    <aside class="right-sidebar">
+      <!-- Countdown Widget -->
+      <section class="hud-panel">
+        <div class="panel-header">Hackathon Clock</div>
+        <div class="panel-body countdown-box">
+       <section class="hud-panel chat-panel top-chat">
+  <div class="panel-header">AI Command Console</div>
+  <div class="chat-container">
+    <div class="chat-messages" id="chatMessages">
+      <div class="message jarvis">Diagnostics complete, sir. I am currently monitoring all system grids. How can I assist you?</div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" class="chat-input" id="chatInput" placeholder="Command JARVIS or ask a question..." autocomplete="off" />
+      <button class="send-btn" id="sendBtn">Send</button>
+    </div>
+  </div>
+</section>
+          </div>
+          <div class="countdown-labels">
+            <div class="time-digit" id="timerRemaining">02:00:00</div>
+            <div class="time-label">Time Remaining</div>
+          </div>
+      </section>
+
+      <!-- Task Checklist (Iron Man Suit Diagnostics Style) -->
+      <section class="hud-panel" style="flex: 1; max-height: 280px;">
+        <div class="panel-header">Suit Systems Checklist</div>
+        <div class="panel-body">
+          <div class="task-list" id="taskList">
+            <!-- Initial list items -->
+            <div class="task-item" data-id="1">
+              <div class="task-checkbox"></div>
+              <div class="task-text">Design HUD Grid Dashboard</div>
+            </div>
+            <div class="task-item" data-id="2">
+              <div class="task-checkbox"></div>
+              <div class="task-text">Create Concentric Arc Reactor UI</div>
+            </div>
+            <div class="task-item" data-id="3">
+              <div class="task-checkbox"></div>
+              <div class="task-text">Code Simulated Metric Monitors</div>
+            </div>
+            <div class="task-item" data-id="4">
+              <div class="task-checkbox"></div>
+              <div class="task-text">Implement Speech Hooks for Teammate</div>
+            </div>
+          </div>
+          <div class="add-task-row">
+            <input type="text" class="add-task-input" id="newTaskInput" placeholder="New diagnostic checkpoint...">
+            <button class="add-task-btn" id="addTaskBtn">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Terminal Outputs -->
+      <section class="hud-panel terminal-panel">
+        <div class="panel-header">System Event Console</div>
+        <div class="panel-body" style="padding: 5px;">
+          <div class="terminal-output" id="terminalOutput">
+            <!-- Starting sequence logs filled by JS -->
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
